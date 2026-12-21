@@ -16,6 +16,7 @@ from nightwatch import (
     validate_report_payload,
     validate_scope,
     normalize_hostname,
+    interactive_menu,
     fetch_public_metadata,
     write_reports,
 )
@@ -839,6 +840,41 @@ class NightwatchRegressionTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             normalize_hostname("*.example.com")
 
+
+
+    @patch("nightwatch.run_passive_pipeline")
+    @patch("builtins.input", side_effect=[
+        "1", "1", "sandbox.affirm.com",
+        "I CONFIRM AUTHORIZATION"
+    ])
+    def test_menu_authorized_affirm_starts_pipeline(
+        self, mock_input, mock_pipeline
+    ):
+        interactive_menu()
+
+        mock_pipeline.assert_called_once_with(
+            "affirm", "sandbox.affirm.com"
+        )
+
+    @patch("nightwatch.run_passive_pipeline")
+    @patch("builtins.input", side_effect=[
+        "1", "1", "sandbox.affirm.com", "no"
+    ])
+    def test_menu_without_authorization_blocks_pipeline(
+        self, mock_input, mock_pipeline
+    ):
+        interactive_menu()
+
+        mock_pipeline.assert_not_called()
+
+    @patch("nightwatch.run_passive_pipeline")
+    @patch("builtins.input", side_effect=["1", "2"])
+    def test_menu_aegean_remains_preview_only(
+        self, mock_input, mock_pipeline
+    ):
+        interactive_menu()
+
+        mock_pipeline.assert_not_called()
 
 
 if __name__ == "__main__":

@@ -1622,17 +1622,49 @@ def normalize_hostname(value):
     return host
 
 
+def run_passive_pipeline(program, host):
+    print("\\nULTRON NIGHTWATCH — passive research")
+    print(f"Program: {program}")
+    print(f"Exact host allowlisted: {host}")
+    print("Checks: robots.txt, security.txt, sitemap.xml")
+    print("Redirects: disabled | Max requests: 3")
+
+    results = fetch_public_metadata(host, load_config())
+    analysis = analyze_with_groq(host, results)
+    json_path, md_path = write_reports(program, host, results, analysis)
+
+    print("\\n===== COLLECTION SUMMARY =====")
+    print(f"Evidence records: {len(results)}")
+    print(f"AI status: {analysis.get('status', 'unknown')}")
+
+    print("\\n===== AI PRELIMINARY TRIAGE =====")
+    print(json.dumps(analysis, indent=2, ensure_ascii=False))
+
+    print("\\n===== REPORTS SAVED =====")
+    print(json_path)
+    print(md_path)
+
+
+def confirm_authorization():
+    print("\\nBefore proceeding, verify the current HackerOne program policy")
+    print("and confirm this exact hostname is currently in scope.")
+    confirmation = input(
+        'Type "I CONFIRM AUTHORIZATION" to proceed: '
+    ).strip()
+    return confirmation == "I CONFIRM AUTHORIZATION"
+
+
 def interactive_menu():
-    print("\n╔══════════════════════════════════════╗")
+    print("\\n╔══════════════════════════════════════╗")
     print("║         ULTRON NIGHTWATCH            ║")
     print("║      Passive Research Toolkit        ║")
     print("╚══════════════════════════════════════╝")
 
-    print("\n[1] Start research setup")
+    print("\\n[1] Start passive research")
     print("[2] Tool inventory")
     print("[3] Exit")
 
-    choice = input("\nSelect option: ").strip()
+    choice = input("\\nSelect option: ").strip()
 
     if choice == "2":
         tool_inventory()
@@ -1646,29 +1678,31 @@ def interactive_menu():
         print("Invalid option.")
         return
 
-    print("\nAvailable programs:")
+    print("\\nAvailable programs:")
     print("[1] Affirm Sandbox")
     print("[2] Aegean Airlines VDP")
 
-    program_choice = input("\nSelect program: ").strip()
+    program_choice = input("\\nSelect program: ").strip()
 
-    programs = {
-        "1": ("affirm", "Affirm Sandbox"),
-        "2": ("aegean_airlines_vdp", "Aegean Airlines VDP"),
-    }
+    if program_choice == "2":
+        print("\\nAEGEAN: PREVIEW ONLY")
+        print("Exact authorized hostname allowlist is not configured.")
+        print("No requests sent.")
+        return
 
-    if program_choice not in programs:
+    if program_choice != "1":
         print("Invalid program selection.")
         return
 
-    slug, program_name = programs[program_choice]
+    config = load_config()
 
-    username = input("HackerOne username: ").strip()
-    raw_hostname = input("Target hostname or URL: ").strip()
-
-    if not username or not raw_hostname:
-        print("Username and hostname are required.")
+    try:
+        approved_host = validate_scope("affirm", config)
+    except SystemExit as exc:
+        print("SCOPE BLOCKED:", exc)
         return
+
+    raw_hostname = input("Target hostname or URL: ").strip()
 
     try:
         hostname = normalize_hostname(raw_hostname)
@@ -1676,34 +1710,19 @@ def interactive_menu():
         print("INVALID HOSTNAME:", exc)
         return
 
-    print("\n===== SCOPE REVIEW =====")
-    print("Program:", program_name)
-    print("Researcher:", username)
-    print("Requested hostname:", hostname)
+    if hostname != approved_host:
+        print("SCOPE BLOCKED: hostname does not match approved asset.")
+        return
 
-    if slug == "affirm":
-        config = load_config()
+    print("\\n===== SCOPE REVIEW =====")
+    print("Program: Affirm Sandbox")
+    print("Hostname:", hostname)
 
-        try:
-            approved_host = validate_scope("affirm", config)
-        except SystemExit as exc:
-            print("SCOPE BLOCKED:", exc)
-            return
+    if not confirm_authorization():
+        print("Authorization not confirmed. No requests sent.")
+        return
 
-        if hostname != approved_host:
-            print("SCOPE BLOCKED: hostname does not match approved asset.")
-            return
-
-        print("Configured scope match:", approved_host)
-
-    else:
-        print("\nAEGEAN: PREVIEW ONLY")
-        print("The exact approved hostname list has not been verified.")
-        print("No target requests can be started.")
-
-    print("\nAuthorization and program rules must be independently verified.")
-    print("No requests have been sent.")
-    print("Setup preview completed.")
+    run_passive_pipeline("affirm", approved_host)
 
 
 def main():
@@ -1728,20 +1747,11 @@ def main():
         config = load_config()
         host = validate_scope(args.program, config)
 
-        print(f"ULTRON NIGHTWATCH — passive mode")
-        print(f"Exact host allowlisted: {host}")
-        print("Checking only robots.txt, security.txt and sitemap.xml.")
-        print("No crawling, login, exploit attempts, or redirect following.")
+        if not confirm_authorization():
+            print("Authorization not confirmed. No requests sent.")
+            return
 
-        results = fetch_public_metadata(host, config)
-        analysis = analyze_with_groq(host, results)
-        json_path, md_path = write_reports(args.program, host, results, analysis)
-
-        print("\n===== AI PRELIMINARY TRIAGE =====\n")
-        print(analysis)
-        print("\n===== REPORTS SAVED =====")
-        print(json_path)
-        print(md_path)
+        run_passive_pipeline(args.program, host)
 
 
 if __name__ == "__main__":
