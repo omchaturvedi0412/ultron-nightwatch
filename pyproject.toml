@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ultron-nightwatch"
+version = "0.1.0"
+description = "Bounded passive security research helper"
+requires-python = ">=3.10"
+dependencies = ["requests", "PyYAML", "python-dotenv"]
+
+[project.scripts]
+ultron-nightwatch = "nightwatch:main"
+
+[tool.setuptools]
+py-modules = ["nightwatch"]

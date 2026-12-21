@@ -1,0 +1,38 @@
+.env
+
+reports/
+logs/
+recon/
+evidence/
+__pycache__/
+*.egg-info/
+
+# Virtual environments
+venv/
+.venv/
+
+# Python artifacts
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local secrets
+.env.*
+!.env.example
+
+# Backups
+*.backup
+*.bak
+*.pre-*
+
+# Generated files
+*.sqlite3
+*.db
+
+# Private keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json

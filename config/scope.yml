@@ -1,0 +1,35 @@
+program: Affirm
+platform: HackerOne
+
+target:
+  - sandbox.affirm.com
+
+excluded:
+  - affirm.com
+  - www.affirm.com
+  - "*.affirm.com"
+
+mode: passive
+
+limits:
+  max_requests: 30
+  delay_seconds: 3
+  timeout_seconds: 10
+  max_pages: 15
+
+runtime:
+  hours: 12
+
+permissions:
+  brute_force: false
+  destructive_tests: false
+  account_takeover: false
+  data_extraction: false
+  dos: false
+  automatic_submission: false
+tool_permissions:
+  httpx: false
+  nmap: false
+  nuclei: false
+  burp: false
+  ffuf: false
