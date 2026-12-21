@@ -15,6 +15,7 @@ from nightwatch import (
     compare_historical_reports,
     validate_report_payload,
     validate_scope,
+    normalize_hostname,
     fetch_public_metadata,
     write_reports,
 )
@@ -812,6 +813,32 @@ class NightwatchRegressionTests(unittest.TestCase):
             self.assertIn("- Partial evidence collections: 1", markdown)
             self.assertIn("- Partial collections: 1", markdown)
             self.assertIn("incomplete collection", markdown)
+
+
+    def test_normalize_hostname_from_url(self):
+        self.assertEqual(
+            normalize_hostname("https://example.com/"),
+            "example.com"
+        )
+
+    def test_normalize_hostname_without_scheme(self):
+        self.assertEqual(
+            normalize_hostname("example.com"),
+            "example.com"
+        )
+
+    def test_normalize_hostname_rejects_spaces(self):
+        with self.assertRaises(ValueError):
+            normalize_hostname("hello world")
+
+    def test_normalize_hostname_rejects_port(self):
+        with self.assertRaises(ValueError):
+            normalize_hostname("https://example.com:8080")
+
+    def test_normalize_hostname_rejects_wildcard(self):
+        with self.assertRaises(ValueError):
+            normalize_hostname("*.example.com")
+
 
 
 if __name__ == "__main__":

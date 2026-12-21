@@ -1,3 +1,4 @@
+import re
 import argparse
 import json
 import math
@@ -10,7 +11,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 from fnmatch import fnmatchcase
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 import requests
 import yaml
@@ -1592,35 +1593,155 @@ def tool_inventory():
     print("Inventory only. No target scanning was performed.")
 
 
+def normalize_hostname(value):
+    value = value.strip()
+
+    if not value or any(char.isspace() for char in value):
+        raise ValueError("Hostname cannot be empty or contain spaces.")
+
+    candidate = value if "://" in value else "https://" + value
+    parsed = urlsplit(candidate)
+
+    if parsed.scheme not in ("http", "https"):
+        raise ValueError("Only HTTP/HTTPS URL formats are accepted.")
+
+    if parsed.username or parsed.password:
+        raise ValueError("Credentials in URLs are not allowed.")
+
+    if parsed.port is not None:
+        raise ValueError("Ports are not accepted. Enter hostname only.")
+
+    host = (parsed.hostname or "").lower().rstrip(".")
+
+    if not host or not re.fullmatch(
+        r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(?:\.(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?))*",
+        host,
+    ):
+        raise ValueError("Invalid hostname format.")
+
+    return host
+
+
+def interactive_menu():
+    print("\n╔══════════════════════════════════════╗")
+    print("║         ULTRON NIGHTWATCH            ║")
+    print("║      Passive Research Toolkit        ║")
+    print("╚══════════════════════════════════════╝")
+
+    print("\n[1] Start research setup")
+    print("[2] Tool inventory")
+    print("[3] Exit")
+
+    choice = input("\nSelect option: ").strip()
+
+    if choice == "2":
+        tool_inventory()
+        return
+
+    if choice == "3":
+        print("ULTRON offline.")
+        return
+
+    if choice != "1":
+        print("Invalid option.")
+        return
+
+    print("\nAvailable programs:")
+    print("[1] Affirm Sandbox")
+    print("[2] Aegean Airlines VDP")
+
+    program_choice = input("\nSelect program: ").strip()
+
+    programs = {
+        "1": ("affirm", "Affirm Sandbox"),
+        "2": ("aegean_airlines_vdp", "Aegean Airlines VDP"),
+    }
+
+    if program_choice not in programs:
+        print("Invalid program selection.")
+        return
+
+    slug, program_name = programs[program_choice]
+
+    username = input("HackerOne username: ").strip()
+    raw_hostname = input("Target hostname or URL: ").strip()
+
+    if not username or not raw_hostname:
+        print("Username and hostname are required.")
+        return
+
+    try:
+        hostname = normalize_hostname(raw_hostname)
+    except ValueError as exc:
+        print("INVALID HOSTNAME:", exc)
+        return
+
+    print("\n===== SCOPE REVIEW =====")
+    print("Program:", program_name)
+    print("Researcher:", username)
+    print("Requested hostname:", hostname)
+
+    if slug == "affirm":
+        config = load_config()
+
+        try:
+            approved_host = validate_scope("affirm", config)
+        except SystemExit as exc:
+            print("SCOPE BLOCKED:", exc)
+            return
+
+        if hostname != approved_host:
+            print("SCOPE BLOCKED: hostname does not match approved asset.")
+            return
+
+        print("Configured scope match:", approved_host)
+
+    else:
+        print("\nAEGEAN: PREVIEW ONLY")
+        print("The exact approved hostname list has not been verified.")
+        print("No target requests can be started.")
+
+    print("\nAuthorization and program rules must be independently verified.")
+    print("No requests have been sent.")
+    print("Setup preview completed.")
+
+
 def main():
     parser = argparse.ArgumentParser(prog="ultron-nightwatch")
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="command")
+
     sub.add_parser("tools", help="Show installed security tools")
     scan = sub.add_parser("scan", help="Run bounded passive metadata checks")
     scan.add_argument("program", help="Configured program slug, e.g. affirm")
+
     args = parser.parse_args()
+
+    if args.command is None:
+        interactive_menu()
+        return
 
     if args.command == "tools":
         tool_inventory()
         return
 
-    config = load_config()
-    host = validate_scope(args.program, config)
+    if args.command == "scan":
+        config = load_config()
+        host = validate_scope(args.program, config)
 
-    print(f"ULTRON NIGHTWATCH — passive mode")
-    print(f"Exact host allowlisted: {host}")
-    print("Checking only robots.txt, security.txt and sitemap.xml.")
-    print("No crawling, login, exploit attempts, or redirect following.")
+        print(f"ULTRON NIGHTWATCH — passive mode")
+        print(f"Exact host allowlisted: {host}")
+        print("Checking only robots.txt, security.txt and sitemap.xml.")
+        print("No crawling, login, exploit attempts, or redirect following.")
 
-    results = fetch_public_metadata(host, config)
-    analysis = analyze_with_groq(host, results)
-    json_path, md_path = write_reports(args.program, host, results, analysis)
+        results = fetch_public_metadata(host, config)
+        analysis = analyze_with_groq(host, results)
+        json_path, md_path = write_reports(args.program, host, results, analysis)
 
-    print("\n===== AI PRELIMINARY TRIAGE =====\n")
-    print(analysis)
-    print("\n===== REPORTS SAVED =====")
-    print(json_path)
-    print(md_path)
+        print("\n===== AI PRELIMINARY TRIAGE =====\n")
+        print(analysis)
+        print("\n===== REPORTS SAVED =====")
+        print(json_path)
+        print(md_path)
 
 
 if __name__ == "__main__":
