@@ -711,7 +711,7 @@ def write_reports(program, host, results, analysis):
     for limitation in payload["executive_summary"]["limitations"]:
         lines.append(f"- {limitation}")
 
-    lines += ["", "## Observations"]
+    lines += ["", "## Raw observations (captured, not interpreted)"]
     for item in results:
         lines.append(
             f"\n### `{item.get('evidence_id', 'N/A')}` — `{item['url']}`"
@@ -735,6 +735,10 @@ def write_reports(program, host, results, analysis):
         if item.get("error"):
             lines.append(f"- Error: {item['error']}")
     lines += [
+        "",
+        "## Automated interpretation (not confirmed findings)",
+        "",
+        "Everything below is produced by rules or AI, up to the review checklist.",
         "",
         "## Deterministic validation",
         "",
@@ -903,6 +907,23 @@ def write_reports(program, host, results, analysis):
         lines.append(f"- AI error: {analysis['error']}")
 
     lines += [
+        "",
+        "## Human review checklist",
+        "",
+        "- [ ] Re-check the live program policy and scope",
+    ]
+
+    for item in results:
+        label = item.get("evidence_id", "N/A")
+        if item.get("error"):
+            lines.append(f"- [ ] {label}: request failed ({item['error']}); treat as unknown")
+        elif item.get("collection_complete") is False:
+            lines.append(f"- [ ] {label}: collection incomplete; do not draw conclusions")
+        else:
+            lines.append(f"- [ ] {label}: compare interpretations with the raw observation")
+
+    lines += [
+        "- [ ] Record what is still uncertain",
         "",
         "## Important",
         payload["disclaimer"],

@@ -77,6 +77,12 @@ class EndToEndTests(unittest.TestCase):
             "requires_manual_review",
         )
         self.assertIn("E003", markdown)
+        self.assertLess(
+            markdown.index("## Raw observations"),
+            markdown.index("## Automated interpretation"),
+        )
+        self.assertIn("## Human review checklist", markdown)
+        self.assertIn("E003: request failed (Timeout)", markdown)
 
     def test_header_differences_and_duplicates_stay_low(self):
         correlation = {"correlations": [
