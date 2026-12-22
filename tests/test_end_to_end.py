@@ -34,7 +34,7 @@ class EndToEndTests(unittest.TestCase):
         output = io.StringIO()
 
         with tempfile.TemporaryDirectory() as directory, \
-                patch("nightwatch.BASE", Path(directory)), \
+                patch("reporting.BASE", Path(directory)), \
                 patch("collector.requests.Session", return_value=session), \
                 patch("ai_analysis.requests.post", **groq), \
                 patch("collector.time.sleep"), \

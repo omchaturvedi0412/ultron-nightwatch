@@ -5,8 +5,10 @@ import unittest
 import requests
 from unittest.mock import Mock, patch
 
-from nightwatch import (
-    validate_ai_analysis,
+from ai_analysis import validate_ai_analysis
+from collector import fetch_public_metadata
+from nightwatch import interactive_menu
+from reporting import (
     validate_evidence_integrity,
     correlate_evidence,
     validate_findings,
@@ -14,12 +16,9 @@ from nightwatch import (
     generate_executive_summary,
     compare_historical_reports,
     validate_report_payload,
-    validate_scope,
-    normalize_hostname,
-    interactive_menu,
-    fetch_public_metadata,
     write_reports,
 )
+from scope import normalize_hostname, validate_scope
 
 
 class NightwatchRegressionTests(unittest.TestCase):
@@ -752,7 +751,7 @@ class NightwatchRegressionTests(unittest.TestCase):
             }
 
             with patch(
-                "nightwatch.BASE",
+                "reporting.BASE",
                 __import__("pathlib").Path(directory),
             ):
                 json_path, _ = write_reports(
@@ -795,7 +794,7 @@ class NightwatchRegressionTests(unittest.TestCase):
                 "policy_checks": [],
             }
 
-            with patch("nightwatch.BASE", __import__("pathlib").Path(directory)):
+            with patch("reporting.BASE", __import__("pathlib").Path(directory)):
                 json_path, md_path = write_reports(
                     "Synthetic",
                     "example.invalid",
