@@ -33,9 +33,9 @@ class EndToEndTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as directory, \
                 patch("nightwatch.BASE", Path(directory)), \
-                patch("nightwatch.requests.Session", return_value=session), \
+                patch("collector.requests.Session", return_value=session), \
                 patch("nightwatch.requests.post", **groq), \
-                patch("nightwatch.time.sleep"), \
+                patch("collector.time.sleep"), \
                 patch.dict(os.environ, {"GROQ_API_KEY": FAKE_KEY}), \
                 redirect_stdout(output):
             nightwatch.run_passive_pipeline(

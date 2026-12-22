@@ -171,7 +171,7 @@ class NightwatchRegressionTests(unittest.TestCase):
 
         for limits in invalid_limits:
             with self.subTest(limits=limits):
-                with patch("nightwatch.requests.Session") as session:
+                with patch("collector.requests.Session") as session:
                     with self.assertRaises(SystemExit):
                         fetch_public_metadata(
                             "sandbox.affirm.com",
@@ -180,7 +180,7 @@ class NightwatchRegressionTests(unittest.TestCase):
                     session.assert_not_called()
 
     def test_metadata_limits_must_be_dictionary(self):
-        with patch("nightwatch.requests.Session") as session:
+        with patch("collector.requests.Session") as session:
             with self.assertRaisesRegex(SystemExit, "limits must be a dictionary"):
                 fetch_public_metadata(
                     "sandbox.affirm.com",
@@ -201,8 +201,8 @@ class NightwatchRegressionTests(unittest.TestCase):
         session.headers = {}
         session.get.return_value = response
 
-        with patch("nightwatch.requests.Session", return_value=session):
-            with patch("nightwatch.time.sleep"):
+        with patch("collector.requests.Session", return_value=session):
+            with patch("collector.time.sleep"):
                 results = fetch_public_metadata(
                     "sandbox.affirm.com",
                     {"limits": {"max_requests": 1}}
@@ -222,8 +222,8 @@ class NightwatchRegressionTests(unittest.TestCase):
         session = Mock()
         session.headers = {}
 
-        with patch("nightwatch.requests.Session", return_value=session):
-            with patch("nightwatch.time.monotonic", side_effect=[0.0, 2.0]):
+        with patch("collector.requests.Session", return_value=session):
+            with patch("collector.time.monotonic", side_effect=[0.0, 2.0]):
                 results = fetch_public_metadata(
                     "sandbox.affirm.com",
                     {"limits": {"max_requests": 2, "budget_seconds": 1}}
@@ -244,8 +244,8 @@ class NightwatchRegressionTests(unittest.TestCase):
         session.get.return_value = response
 
         clock = [0.0, 0.0, 0.0, 2.0, 2.0]
-        with patch("nightwatch.requests.Session", return_value=session):
-            with patch("nightwatch.time.monotonic", side_effect=clock):
+        with patch("collector.requests.Session", return_value=session):
+            with patch("collector.time.monotonic", side_effect=clock):
                 results = fetch_public_metadata(
                     "sandbox.affirm.com",
                     {"limits": {"max_requests": 1, "budget_seconds": 1}}
@@ -269,7 +269,7 @@ class NightwatchRegressionTests(unittest.TestCase):
         session.headers = {}
         session.get.return_value = response
 
-        with patch("nightwatch.requests.Session", return_value=session):
+        with patch("collector.requests.Session", return_value=session):
             results = fetch_public_metadata(
                 "sandbox.affirm.com",
                 {"limits": {"max_requests": 1}}
@@ -290,7 +290,7 @@ class NightwatchRegressionTests(unittest.TestCase):
         session.headers = {}
         session.get.return_value = response
 
-        with patch("nightwatch.requests.Session", return_value=session):
+        with patch("collector.requests.Session", return_value=session):
             with self.assertRaisesRegex(RuntimeError, "close failure"):
                 fetch_public_metadata(
                     "sandbox.affirm.com",
@@ -309,7 +309,7 @@ class NightwatchRegressionTests(unittest.TestCase):
         session.headers = {}
         session.get.return_value = response
 
-        with patch("nightwatch.requests.Session", return_value=session):
+        with patch("collector.requests.Session", return_value=session):
             with self.assertRaisesRegex(RuntimeError, "unexpected read failure"):
                 fetch_public_metadata(
                     "sandbox.affirm.com",
@@ -337,7 +337,7 @@ class NightwatchRegressionTests(unittest.TestCase):
         session.headers = {}
         session.get.return_value = response
 
-        with patch("nightwatch.requests.Session", return_value=session):
+        with patch("collector.requests.Session", return_value=session):
             results = fetch_public_metadata(
                 "sandbox.affirm.com",
                 {"limits": {"max_requests": 1}}
