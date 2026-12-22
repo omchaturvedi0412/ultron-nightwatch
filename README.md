@@ -28,38 +28,26 @@ ULTRON Nightwatch is a command-line security research tool designed to support r
 
 ## Architecture
 
-```text
-       Configuration
-             |
-             v
-       Scope Validation
-             |
-             v
-    Passive Metadata Collection
-             |
-             v
-     Evidence Integrity Checks
-             |
-             v
-       AI-Assisted Analysis
-             |
-             v
-       AI Output Validation
-             |
-             v
-      Evidence Correlation
-             |
-             v
-       Finding Validation
-             |
-             v
-        Risk Assessment
-             |
-             v
-      Report Generation
-        /          \
-      JSON       Markdown
+```mermaid
+flowchart TD
+    CLI[nightwatch.py: CLI and menu] --> S[scope.py: allowlist and validation]
+    S --> A{Authorization confirmed?}
+    A -- No --> X[Stop: no requests]
+    A -- Yes --> C[collector.py: bounded metadata collection]
+    C --> AI[ai_analysis.py: optional Groq analysis]
+    AI --> R[reporting.py: checks and reports]
+    R --> O[JSON and Markdown]
 ```
+
+## Sample report
+
+[examples/sample_report.md](examples/sample_report.md) is generated from made-up data. To rebuild it:
+
+```bash
+python examples/generate_sample.py
+```
+
+A report separates **observations** (what was captured) from interpretations. Neither is a **confirmed finding**; that needs human verification.
 
 ## Technology Stack
 
@@ -75,7 +63,7 @@ ULTRON Nightwatch is a command-line security research tool designed to support r
 Clone the repository:
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/omchaturvedi0412/ultron-nightwatch.git
 cd ultron-nightwatch
 ```
 
@@ -149,7 +137,7 @@ python -m unittest discover -s tests -v
 Compile-check:
 
 ```bash
-python -m py_compile nightwatch.py tests/test_nightwatch.py
+python -m py_compile *.py tests/*.py
 ```
 
 ## Security and Limitations
@@ -172,9 +160,7 @@ Never use this project for unauthorized testing, destructive activities, brute f
 - Improve evidence provenance.
 - Expand regression test coverage.
 - Improve structured logging.
-- Add synthetic demonstration datasets.
 - Improve report formatting.
-- Add continuous integration.
 - Improve documentation and packaging.
 
 ## Disclaimer
