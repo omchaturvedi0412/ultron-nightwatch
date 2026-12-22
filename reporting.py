@@ -322,12 +322,12 @@ def calculate_risk_score(results, integrity, correlation):
         reasons.append(f"{mismatches} evidence integrity mismatch(es): +{points}")
 
     if header_differences:
-        points = min(header_differences * 20, 60)
+        points = 10  # context only: different paths often send different headers
         score += points
         reasons.append(f"{header_differences} security-header difference(s): +{points}")
 
     if duplicates:
-        points = min(duplicates * 5, 15)
+        points = 5
         score += points
         reasons.append(f"{duplicates} exact duplicate pair(s): +{points}")
 

@@ -11,6 +11,7 @@ from unittest.mock import MagicMock, patch
 import requests
 
 import nightwatch
+from reporting import calculate_risk_score
 
 FAKE_KEY = "test-key-must-not-leak"
 
@@ -76,6 +77,19 @@ class EndToEndTests(unittest.TestCase):
             "requires_manual_review",
         )
         self.assertIn("E003", markdown)
+
+    def test_header_differences_and_duplicates_stay_low(self):
+        correlation = {"correlations": [
+            {
+                "security_header_differences": [{}] * 5,
+                "exact_excerpt_duplicate": True,
+            }
+        ] * 3}
+
+        risk = calculate_risk_score([], {"observations": []}, correlation)
+
+        self.assertEqual(risk["risk_score"], 15)
+        self.assertEqual(risk["risk_level"], "low")
 
     def test_ai_failure_still_writes_report(self):
         payload, markdown = self.run_pipeline(
