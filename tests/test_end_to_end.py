@@ -8,6 +8,8 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+import requests
+
 import nightwatch
 
 FAKE_KEY = "test-key-must-not-leak"
@@ -27,14 +29,14 @@ class EndToEndTests(unittest.TestCase):
         session.get.side_effect = [
             fake_response(200, b"User-agent: *\nDisallow: /private"),
             fake_response(404),
-            nightwatch.requests.Timeout(),
+            requests.Timeout(),
         ]
         output = io.StringIO()
 
         with tempfile.TemporaryDirectory() as directory, \
                 patch("nightwatch.BASE", Path(directory)), \
                 patch("collector.requests.Session", return_value=session), \
-                patch("nightwatch.requests.post", **groq), \
+                patch("ai_analysis.requests.post", **groq), \
                 patch("collector.time.sleep"), \
                 patch.dict(os.environ, {"GROQ_API_KEY": FAKE_KEY}), \
                 redirect_stdout(output):
@@ -77,7 +79,7 @@ class EndToEndTests(unittest.TestCase):
 
     def test_ai_failure_still_writes_report(self):
         payload, markdown = self.run_pipeline(
-            {"side_effect": nightwatch.requests.ConnectionError()}
+            {"side_effect": requests.ConnectionError()}
         )
 
         self.assertEqual(payload["ai_analysis"]["status"], "unavailable")
