@@ -1622,14 +1622,14 @@ def normalize_hostname(value):
     return host
 
 
-def run_passive_pipeline(program, host):
+def run_passive_pipeline(program, host, config):
     print("\nULTRON NIGHTWATCH — passive research")
     print(f"Program: {program}")
     print(f"Exact host allowlisted: {host}")
     print("Checks: robots.txt, security.txt, sitemap.xml")
     print("Redirects: disabled | Max requests: 3")
 
-    results = fetch_public_metadata(host, load_config())
+    results = fetch_public_metadata(host, config)
     analysis = analyze_with_groq(host, results)
     json_path, md_path = write_reports(program, host, results, analysis)
 
@@ -1722,7 +1722,7 @@ def interactive_menu():
         print("Authorization not confirmed. No requests sent.")
         return
 
-    run_passive_pipeline("affirm", approved_host)
+    run_passive_pipeline("affirm", approved_host, config)
 
 
 def main():
@@ -1751,7 +1751,7 @@ def main():
             print("Authorization not confirmed. No requests sent.")
             return
 
-        run_passive_pipeline(args.program, host)
+        run_passive_pipeline(args.program, host, config)
 
 
 if __name__ == "__main__":

@@ -850,11 +850,15 @@ class NightwatchRegressionTests(unittest.TestCase):
     def test_menu_authorized_affirm_starts_pipeline(
         self, mock_input, mock_pipeline
     ):
-        interactive_menu()
+        config = self.scope_config()
+        with patch("nightwatch.load_config", return_value=config) as load:
+            interactive_menu()
 
+        load.assert_called_once_with()
         mock_pipeline.assert_called_once_with(
-            "affirm", "sandbox.affirm.com"
+            "affirm", "sandbox.affirm.com", config
         )
+        self.assertIs(mock_pipeline.call_args.args[2], config)
 
     @patch("nightwatch.run_passive_pipeline")
     @patch("builtins.input", side_effect=[
