@@ -1623,7 +1623,7 @@ def normalize_hostname(value):
 
 
 def run_passive_pipeline(program, host):
-    print("\\nULTRON NIGHTWATCH — passive research")
+    print("\nULTRON NIGHTWATCH — passive research")
     print(f"Program: {program}")
     print(f"Exact host allowlisted: {host}")
     print("Checks: robots.txt, security.txt, sitemap.xml")
@@ -1633,20 +1633,20 @@ def run_passive_pipeline(program, host):
     analysis = analyze_with_groq(host, results)
     json_path, md_path = write_reports(program, host, results, analysis)
 
-    print("\\n===== COLLECTION SUMMARY =====")
+    print("\n===== COLLECTION SUMMARY =====")
     print(f"Evidence records: {len(results)}")
     print(f"AI status: {analysis.get('status', 'unknown')}")
 
-    print("\\n===== AI PRELIMINARY TRIAGE =====")
+    print("\n===== AI PRELIMINARY TRIAGE =====")
     print(json.dumps(analysis, indent=2, ensure_ascii=False))
 
-    print("\\n===== REPORTS SAVED =====")
+    print("\n===== REPORTS SAVED =====")
     print(json_path)
     print(md_path)
 
 
 def confirm_authorization():
-    print("\\nBefore proceeding, verify the current HackerOne program policy")
+    print("\nBefore proceeding, verify the current HackerOne program policy")
     print("and confirm this exact hostname is currently in scope.")
     confirmation = input(
         'Type "I CONFIRM AUTHORIZATION" to proceed: '
@@ -1655,16 +1655,16 @@ def confirm_authorization():
 
 
 def interactive_menu():
-    print("\\n╔══════════════════════════════════════╗")
+    print("\n╔══════════════════════════════════════╗")
     print("║         ULTRON NIGHTWATCH            ║")
     print("║      Passive Research Toolkit        ║")
     print("╚══════════════════════════════════════╝")
 
-    print("\\n[1] Start passive research")
+    print("\n[1] Start passive research")
     print("[2] Tool inventory")
     print("[3] Exit")
 
-    choice = input("\\nSelect option: ").strip()
+    choice = input("\nSelect option: ").strip()
 
     if choice == "2":
         tool_inventory()
@@ -1678,14 +1678,14 @@ def interactive_menu():
         print("Invalid option.")
         return
 
-    print("\\nAvailable programs:")
+    print("\nAvailable programs:")
     print("[1] Affirm Sandbox")
     print("[2] Aegean Airlines VDP")
 
-    program_choice = input("\\nSelect program: ").strip()
+    program_choice = input("\nSelect program: ").strip()
 
     if program_choice == "2":
-        print("\\nAEGEAN: PREVIEW ONLY")
+        print("\nAEGEAN: PREVIEW ONLY")
         print("Exact authorized hostname allowlist is not configured.")
         print("No requests sent.")
         return
@@ -1714,7 +1714,7 @@ def interactive_menu():
         print("SCOPE BLOCKED: hostname does not match approved asset.")
         return
 
-    print("\\n===== SCOPE REVIEW =====")
+    print("\n===== SCOPE REVIEW =====")
     print("Program: Affirm Sandbox")
     print("Hostname:", hostname)
 
