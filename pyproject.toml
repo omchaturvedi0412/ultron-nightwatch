@@ -13,4 +13,4 @@ dependencies = ["requests", "PyYAML", "python-dotenv"]
 ultron-nightwatch = "nightwatch:main"
 
 [tool.setuptools]
-py-modules = ["nightwatch"]
+py-modules = ["nightwatch", "scope"]
