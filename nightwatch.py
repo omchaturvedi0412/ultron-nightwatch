@@ -175,6 +175,39 @@ def interactive_menu():
     run_passive_pipeline("affirm", approved_host, config)
 
 
+def load_targets():
+    path = BASE / "targets.json"
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def add_target(value):
+    host = normalize_hostname(value)
+    note = input(f"Why are you allowed to test {host}? ").strip()
+    if not note:
+        print("No permission noted. Target not saved.")
+        return
+    targets = load_targets()
+    targets[host] = note
+    (BASE / "targets.json").write_text(json.dumps(targets, indent=2), encoding="utf-8")
+    print(f"Saved: {host}")
+
+
+def check_target(value):
+    host = normalize_hostname(value)
+    targets = load_targets()
+    if host not in targets:
+        print(f"Not saved yet. First run: nightwatch add {host}")
+        return
+    print(f"Host: {host}")
+    print(f"Your permission note: {targets[host]}")
+    if input("Is this permission still valid? Type yes: ").strip() != "yes":
+        print("No requests sent.")
+        return
+    run_passive_pipeline("custom", host, {"limits": {}})
+
+
 def main():
     parser = argparse.ArgumentParser(prog="ultron-nightwatch")
     sub = parser.add_subparsers(dest="command")
@@ -182,6 +215,11 @@ def main():
     sub.add_parser("tools", help="Show installed security tools")
     scan = sub.add_parser("scan", help="Run bounded passive metadata checks")
     scan.add_argument("program", help="Configured program slug, e.g. affirm")
+
+    add = sub.add_parser("add", help="Save a host you are permitted to check")
+    add.add_argument("host")
+    check = sub.add_parser("check", help="Check a saved host")
+    check.add_argument("host")
 
     args = parser.parse_args()
 
@@ -191,6 +229,14 @@ def main():
 
     if args.command == "tools":
         tool_inventory()
+        return
+
+    if args.command in ("add", "check"):
+        action = add_target if args.command == "add" else check_target
+        try:
+            action(args.host)
+        except ValueError as exc:
+            print("INVALID HOSTNAME:", exc)
         return
 
     if args.command == "scan":

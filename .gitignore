@@ -1,6 +1,7 @@
 .env
 
 reports/
+targets.json
 logs/
 recon/
 evidence/
